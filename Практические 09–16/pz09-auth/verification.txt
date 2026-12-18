@@ -1,0 +1,24 @@
+pz09-auth — verification
+go version go1.25.6 windows/amd64
+$ go vet ./...
+$ go test ./...
+?   	example.com/mirea/pz09-auth/cmd/api	[no test files]
+?   	example.com/mirea/pz09-auth/internal/users	[no test files]
+$ go build -o <workspace>\.lab-tools\verify-rest\pz09-auth.exe ./cmd/api
+POST /auth/register -> 201
+{"id":1,"email":"lab-dd5cd2d70a17@example.test"}
+POST /auth/register -> 409
+{"error":"email_in_use"}
+POST /auth/login -> 200
+{"id":1,"email":"lab-dd5cd2d70a17@example.test"}
+POST /auth/login -> 401
+{"error":"invalid_credentials"}
+POST /auth/login -> 401
+{"error":"invalid_credentials"}
+ stored_bcrypt
+---------------
+             1
+(1 row)
+PASS: unique email and bcrypt hashes in PostgreSQL.
+PASS: pz09-auth
+2026/12/10 20:46:05 authentication API on 127.0.0.1:18089

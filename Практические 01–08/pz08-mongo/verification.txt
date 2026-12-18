@@ -1,0 +1,34 @@
+pz08-mongo — verification
+go version go1.25.6 windows/amd64
+git version 2.45.1.windows.1
+?   	example.com/pz8-mongo/cmd/api	[no test files]
+?   	example.com/pz8-mongo/internal/db	[no test files]
+?   	example.com/pz8-mongo/internal/notes	[no test files]
+PASS: go test, go vet, go build
+>>> POST /api/v1/notes -> 201
+Request body: {"content":"Mongo original","title":"Lab-note-bad83e5c78"}
+Content-Type: application/json; charset=utf-8
+{"id":"6b05647e9dcf7d5324affd4d","title":"Lab-note-bad83e5c78","content":"Mongo original","createdAt":"2026-11-24T13:18:38.6162815+03:00","updatedAt":"2026-11-24T13:18:38.6162815+03:00"}
+PASS: MongoDB ObjectID
+>>> GET /api/v1/notes?limit=1&skip=0&q=Lab-note-bad83e5c78 -> 200
+Content-Type: application/json; charset=utf-8
+[{"id":"6b05647e9dcf7d5324affd4d","title":"Lab-note-bad83e5c78","content":"Mongo original","createdAt":"2026-11-24T10:18:38.616Z","updatedAt":"2026-11-24T10:18:38.616Z"}]
+PASS: MongoDB title filter and pagination
+>>> GET /api/v1/notes/6b05647e9dcf7d5324affd4d -> 200
+Content-Type: application/json; charset=utf-8
+{"id":"6b05647e9dcf7d5324affd4d","title":"Lab-note-bad83e5c78","content":"Mongo original","createdAt":"2026-11-24T10:18:38.616Z","updatedAt":"2026-11-24T10:18:38.616Z"}
+>>> POST /api/v1/notes -> 409
+Request body: {"title":"Lab-note-bad83e5c78"}
+Content-Type: application/json; charset=utf-8
+{"error":"title_already_exists"}
+>>> PATCH /api/v1/notes/6b05647e9dcf7d5324affd4d -> 200
+Request body: {"content":"Mongo updated"}
+Content-Type: application/json; charset=utf-8
+{"id":"6b05647e9dcf7d5324affd4d","title":"Lab-note-bad83e5c78","content":"Mongo updated","createdAt":"2026-11-24T10:18:38.616Z","updatedAt":"2026-11-24T10:18:38.646Z"}
+PASS: PATCH preserves the omitted title
+>>> DELETE /api/v1/notes/6b05647e9dcf7d5324affd4d -> 204
+>>> GET /api/v1/notes/6b05647e9dcf7d5324affd4d -> 404
+Content-Type: application/json; charset=utf-8
+{"error":"not_found"}
+PASS: live HTTP checks
+2026/11/24 13:18:38 listening on 127.0.0.1:18088

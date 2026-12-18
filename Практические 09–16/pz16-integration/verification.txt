@@ -1,0 +1,64 @@
+pz16-integration — verification
+go version go1.25.6 windows/amd64
+$ go vet ./...
+NAME              IMAGE         COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+mirea-pz16-pg-1   postgres:16   "docker-entrypoint.s…"   pg        59 seconds ago   Up 58 seconds (healthy)   127.0.0.1:54321->5432/tcp
+$ go test -count=1 -v ./integration/...
+=== RUN   TestCreateListAndRead
+    notes_test.go:112: GET /notes => 200
+    notes_test.go:116: POST /notes => 201
+    notes_test.go:121: GET /notes/1 => 200
+    notes_test.go:122: GET /notes => 200
+--- PASS: TestCreateListAndRead (0.09s)
+=== RUN   TestUpdateDeleteAndMissing
+    notes_test.go:134: POST /notes => 201
+    notes_test.go:136: PUT /notes/1 => 200
+    notes_test.go:141: DELETE /notes/1 => 204
+    notes_test.go:143: GET /notes/1 => 404
+--- PASS: TestUpdateDeleteAndMissing (0.13s)
+=== RUN   TestInvalidRequestsDoNotWrite
+    notes_test.go:155: GET /notes/x => 400
+    notes_test.go:156: POST /notes => 400
+    notes_test.go:157: POST /notes => 400
+--- PASS: TestInvalidRequestsDoNotWrite (0.12s)
+PASS
+ok  	example.com/mirea/pz16-integration/integration	0.436s
+$ go test -count=2 -v ./integration/...
+=== RUN   TestCreateListAndRead
+    notes_test.go:112: GET /notes => 200
+    notes_test.go:116: POST /notes => 201
+    notes_test.go:121: GET /notes/1 => 200
+    notes_test.go:122: GET /notes => 200
+--- PASS: TestCreateListAndRead (0.14s)
+=== RUN   TestUpdateDeleteAndMissing
+    notes_test.go:134: POST /notes => 201
+    notes_test.go:136: PUT /notes/1 => 200
+    notes_test.go:141: DELETE /notes/1 => 204
+    notes_test.go:143: GET /notes/1 => 404
+--- PASS: TestUpdateDeleteAndMissing (0.18s)
+=== RUN   TestInvalidRequestsDoNotWrite
+    notes_test.go:155: GET /notes/x => 400
+    notes_test.go:156: POST /notes => 400
+    notes_test.go:157: POST /notes => 400
+--- PASS: TestInvalidRequestsDoNotWrite (0.09s)
+=== RUN   TestCreateListAndRead
+    notes_test.go:112: GET /notes => 200
+    notes_test.go:116: POST /notes => 201
+    notes_test.go:121: GET /notes/1 => 200
+    notes_test.go:122: GET /notes => 200
+--- PASS: TestCreateListAndRead (0.17s)
+=== RUN   TestUpdateDeleteAndMissing
+    notes_test.go:134: POST /notes => 201
+    notes_test.go:136: PUT /notes/1 => 200
+    notes_test.go:141: DELETE /notes/1 => 204
+    notes_test.go:143: GET /notes/1 => 404
+--- PASS: TestUpdateDeleteAndMissing (0.09s)
+=== RUN   TestInvalidRequestsDoNotWrite
+    notes_test.go:155: GET /notes/x => 400
+    notes_test.go:156: POST /notes => 400
+    notes_test.go:157: POST /notes => 400
+--- PASS: TestInvalidRequestsDoNotWrite (0.12s)
+PASS
+ok  	example.com/mirea/pz16-integration/integration	0.881s
+PASS: PostgreSQL HTTP integration tests including repeat execution.
+PASS: pz16-integration

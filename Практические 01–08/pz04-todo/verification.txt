@@ -1,0 +1,58 @@
+pz04-todo — verification
+go version go1.25.6 windows/amd64
+git version 2.45.1.windows.1
+?   	example.com/pz4-todo	[no test files]
+?   	example.com/pz4-todo/internal/task	[no test files]
+?   	example.com/pz4-todo/pkg/middleware	[no test files]
+PASS: go test, go vet, go build
+>>> POST /api/tasks -> 201
+Request body: {"title":"Learn chi"}
+Content-Type: application/json; charset=utf-8
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS
+{"id":1,"title":"Learn chi","done":false,"created_at":"2026-11-24T13:17:40.6287389+03:00","updated_at":"2026-11-24T13:17:40.6287389+03:00"}
+>>> GET /api/tasks -> 200
+Content-Type: application/json; charset=utf-8
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS
+[{"id":1,"title":"Learn chi","done":false,"created_at":"2026-11-24T13:17:40.6287389+03:00","updated_at":"2026-11-24T13:17:40.6287389+03:00"}]
+>>> GET /api/tasks/1 -> 200
+Content-Type: application/json; charset=utf-8
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS
+{"id":1,"title":"Learn chi","done":false,"created_at":"2026-11-24T13:17:40.6287389+03:00","updated_at":"2026-11-24T13:17:40.6287389+03:00"}
+>>> PUT /api/tasks/1 -> 200
+Request body: {"done":true,"title":"Practice chi"}
+Content-Type: application/json; charset=utf-8
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS
+{"id":1,"title":"Practice chi","done":true,"created_at":"2026-11-24T13:17:40.6287389+03:00","updated_at":"2026-11-24T13:17:40.7530094+03:00"}
+PASS: PUT persisted both fields
+>>> GET /api/tasks/x -> 400
+Content-Type: application/json; charset=utf-8
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS
+{"error":"invalid id"}
+>>> DELETE /api/tasks/1 -> 204
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS
+>>> GET /api/tasks/1 -> 404
+Content-Type: application/json; charset=utf-8
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS
+{"error":"task not found"}
+>>> OPTIONS /api/tasks -> 204
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS
+PASS: CORS preflight
+PASS: live HTTP checks
+2026/11/24 13:17:40 listening on 127.0.0.1:18084
+2026/11/24 13:17:40 GET /health 0s
+2026/11/24 13:17:40 POST /api/tasks 610.9µs
+2026/11/24 13:17:40 GET /api/tasks 0s
+2026/11/24 13:17:40 GET /api/tasks/1 0s
+2026/11/24 13:17:40 PUT /api/tasks/1 0s
+2026/11/24 13:17:40 GET /api/tasks/x 0s
+2026/11/24 13:17:40 DELETE /api/tasks/1 0s
+2026/11/24 13:17:40 GET /api/tasks/1 0s
+2026/11/24 13:17:40 OPTIONS /api/tasks 0s

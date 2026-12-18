@@ -1,0 +1,48 @@
+pz03-http — verification
+go version go1.25.6 windows/amd64
+git version 2.45.1.windows.1
+?   	example.com/pz3-http/cmd/server	[no test files]
+ok  	example.com/pz3-http/internal/api	1.076s
+?   	example.com/pz3-http/internal/storage	[no test files]
+PASS: go test, go vet, go build
+>>> GET /health -> 200
+Content-Type: application/json
+{"status":"ok"}
+>>> POST /tasks -> 201
+Request body: {"title":"Buy milk"}
+Content-Type: application/json
+{"id":1,"title":"Buy milk","done":false}
+>>> GET /tasks?q=MILK -> 200
+Content-Type: application/json
+[{"id":1,"title":"Buy milk","done":false}]
+>>> GET /tasks/1 -> 200
+Content-Type: application/json
+{"id":1,"title":"Buy milk","done":false}
+>>> POST /tasks -> 400
+Request body: {"title":""}
+Content-Type: application/json
+{"error":"title is required"}
+>>> GET /tasks/abc -> 400
+Content-Type: application/json
+{"error":"invalid id"}
+>>> PATCH /tasks/1 -> 200
+Request body: {"done":true}
+Content-Type: application/json
+{"id":1,"title":"Buy milk","done":true}
+PASS: PATCH persisted the done flag
+>>> DELETE /tasks/1 -> 204
+>>> GET /tasks/1 -> 404
+Content-Type: application/json
+{"error":"task not found"}
+PASS: live HTTP checks
+2026/11/24 13:20:40 listening on 127.0.0.1:18083
+2026/11/24 13:20:40 GET /health 200 0s
+2026/11/24 13:20:40 GET /health 200 0s
+2026/11/24 13:20:40 POST /tasks 201 0s
+2026/11/24 13:20:40 GET /tasks 200 717.6µs
+2026/11/24 13:20:40 GET /tasks/1 200 0s
+2026/11/24 13:20:40 POST /tasks 400 0s
+2026/11/24 13:20:40 GET /tasks/abc 400 0s
+2026/11/24 13:20:40 PATCH /tasks/1 200 0s
+2026/11/24 13:20:40 DELETE /tasks/1 204 0s
+2026/11/24 13:20:40 GET /tasks/1 404 0s

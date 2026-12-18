@@ -1,0 +1,26 @@
+pz11-notes — verification
+go version go1.25.6 windows/amd64
+$ go vet ./...
+$ go test ./...
+?   	example.com/mirea/notes	[no test files]
+?   	example.com/mirea/notes/cmd/api	[no test files]
+?   	example.com/mirea/notes/internal/core	[no test files]
+?   	example.com/mirea/notes/internal/http	[no test files]
+?   	example.com/mirea/notes/internal/repo	[no test files]
+$ go build -o <workspace>\.lab-tools\verify-rest\pz11-notes.exe ./cmd/api
+POST /api/v1/notes -> 201
+{"id":1,"title":"Go notes","content":"REST","created_at":"2026-12-10T17:45:28.1451854Z","updated_at":"2026-12-10T17:45:28.1451854Z"}
+GET /api/v1/notes -> 200
+[{"id":1,"title":"Go notes","content":"REST","created_at":"2026-12-10T17:45:28.1451854Z","updated_at":"2026-12-10T17:45:28.1451854Z"}]
+GET /api/v1/notes/1 -> 200
+{"id":1,"title":"Go notes","content":"REST","created_at":"2026-12-10T17:45:28.1451854Z","updated_at":"2026-12-10T17:45:28.1451854Z"}
+PUT /api/v1/notes/1 -> 200
+{"id":1,"title":"Updated","content":"REST","created_at":"2026-12-10T17:45:28.1451854Z","updated_at":"2026-12-10T17:45:28.1489412Z"}
+POST /api/v1/notes -> 400
+{"error":"title must contain 1–200 characters"}
+DELETE /api/v1/notes/1 -> 204
+GET /api/v1/notes/1 -> 404
+{"error":"note not found"}
+PASS: five CRUD operations and negative responses.
+PASS: pz11-notes
+2026/12/10 20:45:27 notes API on 127.0.0.1:18091

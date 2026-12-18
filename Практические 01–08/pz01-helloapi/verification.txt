@@ -1,0 +1,43 @@
+pz01-helloapi — verification
+go version go1.25.6 windows/amd64
+git version 2.45.1.windows.1
+?   	example.com/helloapi/cmd/server	[no test files]
+PASS: go test, go vet, go build
+>>> GET /hello -> 200
+Content-Type: text/plain; charset=utf-8
+Hello, world!
+PASS: hello response
+>>> GET /user -> 200
+Content-Type: application/json
+{"id":"b8e29a29-b335-4e9f-9fc3-364018cee9a7","name":"Gopher"}
+>>> GET /user -> 200
+Content-Type: application/json
+{"id":"0e5d2aef-7b82-4a9c-9edb-7fa4d8d43c5a","name":"Gopher"}
+PASS: UUID v4 is generated per request
+>>> GET /health -> 200
+Content-Type: application/json
+{"status":"ok","time":"2026-11-24T10:17:27Z"}
+PASS: live HTTP checks
+2026/11/24 13:17:27 Listening on 127.0.0.1:18081
+2026/11/24 13:17:27 GET /hello 0s
+2026/11/24 13:17:27 GET /hello 0s
+2026/11/24 13:17:27 GET /user 505.5µs
+2026/11/24 13:17:27 GET /user 505µs
+2026/11/24 13:17:27 GET /health 0s
+
+>>> go run ./cmd/server (APP_PORT=18181)
+GET /hello
+HTTP/1.1 200 OK
+Content-Type: text/plain; charset=utf-8
+Date: Tue, 24 Nov 2026 10:21:16 GMT
+Content-Length: 14
+
+Hello, world!
+GET /user
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Tue, 24 Nov 2026 10:21:16 GMT
+Content-Length: 62
+
+{"id":"cc05b367-5175-4ceb-8d0b-fb211611b3b3","name":"Gopher"}
+PASS: go run serves both endpoints

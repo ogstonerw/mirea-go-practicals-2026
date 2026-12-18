@@ -1,0 +1,337 @@
+pz13-pprof — verification
+go version go1.25.6 windows/amd64
+$ go vet ./...
+$ go test ./...
+?   	example.com/mirea/pz13-pprof/cmd/api	[no test files]
+ok  	example.com/mirea/pz13-pprof/internal/work	(cached)
+$ go build -o <workspace>\.lab-tools\verify-rest\pz13-pprof.exe ./cmd/api
+GET /work?trace=1 -> 200
+39088169
+Compute time, ns: 173926200
+GET /work/fast?trace=1 -> 200
+39088169
+Compute time, ns: 0
+$ go tool pprof -top <workspace>\.lab-tools\verify-rest\cpu.prof
+File: pz13-pprof.exe
+Build ID: <workspace>\.lab-tools\verify-rest\pz13-pprof.exe2026-12-10 20:45:36.9008602 +0300 MSK
+Type: cpu
+Time: 2026-12-10 20:45:37 MSK
+Duration: 4.12s, Total samples = 11.64s (282.69%)
+Showing nodes accounting for 11.62s, 99.83% of 11.64s total
+Dropped 15 nodes (cum <= 0.06s)
+      flat  flat%   sum%        cum   cum%
+    11.52s 98.97% 98.97%     11.52s 98.97%  example.com/mirea/pz13-pprof/internal/work.Recursive
+     0.10s  0.86% 99.83%      0.10s  0.86%  runtime.stdcall1
+         0     0% 99.83%     11.52s 98.97%  main.main.handler.func1
+         0     0% 99.83%     11.52s 98.97%  net/http.(*ServeMux).ServeHTTP
+         0     0% 99.83%     11.53s 99.05%  net/http.(*conn).serve
+         0     0% 99.83%     11.52s 98.97%  net/http.HandlerFunc.ServeHTTP
+         0     0% 99.83%     11.52s 98.97%  net/http.serverHandler.ServeHTTP
+         0     0% 99.83%      0.11s  0.95%  runtime.gopreempt_m (inline)
+         0     0% 99.83%      0.11s  0.95%  runtime.goschedImpl
+         0     0% 99.83%      0.11s  0.95%  runtime.morestack
+         0     0% 99.83%      0.11s  0.95%  runtime.newstack
+         0     0% 99.83%      0.10s  0.86%  runtime.notewakeup
+         0     0% 99.83%      0.10s  0.86%  runtime.semawakeup
+         0     0% 99.83%      0.10s  0.86%  runtime.startm
+         0     0% 99.83%      0.10s  0.86%  runtime.wakep
+$ go tool pprof -list Recursive <workspace>\.lab-tools\verify-rest\cpu.prof
+Total: 11.64s
+ROUTINE ======================== example.com/mirea/pz13-pprof/internal/work.Recursive in <workspace>\Практические 09–16\pz13-pprof\internal\work\fib.go
+    11.52s     19.45s (flat, cum) 167.10% of Total
+     3.69s      3.69s      3:func Recursive(n int) int64 {
+     400ms      400ms      4:	if n < 2 {
+     3.84s      3.84s      5:		return int64(n)
+         .          .      6:	}
+     3.59s     11.52s      7:	return Recursive(n-1) + Recursive(n-2)
+         .          .      8:}
+         .          .      9:func Iterative(n int) int64 {
+         .          .     10:	var a, b int64 = 0, 1
+         .          .     11:	for i := 0; i < n; i++ {
+         .          .     12:		a, b = b, a+b
+CPU call graph exported to cpu-graph.dot.
+$ go tool pprof -top <workspace>\.lab-tools\verify-rest\fast.prof
+File: pz13-pprof.exe
+Build ID: <workspace>\.lab-tools\verify-rest\pz13-pprof.exe2026-12-10 20:45:36.9008602 +0300 MSK
+Type: cpu
+Time: 2026-12-10 20:45:41 MSK
+Duration: 4.13s, Total samples = 910ms (22.03%)
+Showing nodes accounting for 910ms, 100% of 910ms total
+      flat  flat%   sum%        cum   cum%
+     320ms 35.16% 35.16%      330ms 36.26%  runtime.cgocall
+     170ms 18.68% 53.85%      170ms 18.68%  runtime.stdcall1
+      30ms  3.30% 57.14%       30ms  3.30%  runtime.stdcall2
+      20ms  2.20% 59.34%       60ms  6.59%  internal/poll.runtime_pollSetDeadline
+      20ms  2.20% 61.54%       20ms  2.20%  runtime.stdcall6
+      20ms  2.20% 63.74%       20ms  2.20%  slices.insertionSortCmpFunc[go.shape.struct { net/http.key string; net/http.values []string }] (inline)
+      10ms  1.10% 64.84%       10ms  1.10%  aeshashbody
+      10ms  1.10% 65.93%       10ms  1.10%  bufio.(*Writer).Write
+      10ms  1.10% 67.03%       10ms  1.10%  bytes.TrimLeft
+      10ms  1.10% 68.13%       10ms  1.10%  fmt.(*fmt).fmtInteger
+      10ms  1.10% 69.23%       20ms  2.20%  fmt.(*pp).fmtInteger
+      10ms  1.10% 70.33%       10ms  1.10%  internal/godebug.(*Setting).Value
+      10ms  1.10% 71.43%      180ms 19.78%  internal/poll.(*FD).Write
+      10ms  1.10% 72.53%       10ms  1.10%  internal/poll.(*FD).incref (inline)
+      10ms  1.10% 73.63%       90ms  9.89%  internal/poll.setDeadlineImpl
+      10ms  1.10% 74.73%       10ms  1.10%  internal/runtime/maps.h2 (inline)
+      10ms  1.10% 75.82%       10ms  1.10%  net.(*TCPConn).SetReadDeadline
+      10ms  1.10% 76.92%       10ms  1.10%  net/http.(*response).WriteHeader
+      10ms  1.10% 78.02%       10ms  1.10%  net/http.StatusText
+      10ms  1.10% 79.12%       50ms  5.49%  net/http.readRequest
+      10ms  1.10% 80.22%       10ms  1.10%  net/url.unescape
+      10ms  1.10% 81.32%       10ms  1.10%  runtime.(*_panic).start
+      10ms  1.10% 82.42%       10ms  1.10%  runtime.(*gList).pop (inline)
+      10ms  1.10% 83.52%       10ms  1.10%  runtime.(*mcentral).uncacheSpan
+      10ms  1.10% 84.62%       10ms  1.10%  runtime.(*profBuf).read
+      10ms  1.10% 85.71%       10ms  1.10%  runtime.acquireSudog
+      10ms  1.10% 86.81%       20ms  2.20%  runtime.gfget
+      10ms  1.10% 87.91%       10ms  1.10%  runtime.mapassign_faststr
+      10ms  1.10% 89.01%       10ms  1.10%  runtime.memequal64
+      10ms  1.10% 90.11%       10ms  1.10%  runtime.netpollblockcommit
+      10ms  1.10% 91.21%       10ms  1.10%  runtime.reentersyscall
+      10ms  1.10% 92.31%       10ms  1.10%  runtime.releasem (inline)
+      10ms  1.10% 93.41%       90ms  9.89%  runtime.schedule
+      10ms  1.10% 94.51%       10ms  1.10%  runtime.stdcall0
+      10ms  1.10% 95.60%       10ms  1.10%  runtime.stdcall8
+      10ms  1.10% 96.70%       10ms  1.10%  strconv.AppendInt
+      10ms  1.10% 97.80%       10ms  1.10%  sync/atomic.(*Pointer[go.shape.c29c394a48c0e148dc5f2b44dafd2f469075c4ce204db5ab2e807f80a75aec77]).Store (inline)
+      10ms  1.10% 98.90%       10ms  1.10%  sync/atomic.StorePointer
+      10ms  1.10%   100%       10ms  1.10%  time.Now
+         0     0%   100%       60ms  6.59%  bufio.(*Reader).Peek
+         0     0%   100%       60ms  6.59%  bufio.(*Reader).fill
+         0     0%   100%      240ms 26.37%  bufio.(*Writer).Flush
+         0     0%   100%       10ms  1.10%  context.(*cancelCtx).cancel
+         0     0%   100%       10ms  1.10%  context.(*cancelCtx).propagateCancel
+         0     0%   100%       10ms  1.10%  context.WithCancel
+         0     0%   100%       10ms  1.10%  context.WithCancel.func1
+         0     0%   100%       10ms  1.10%  context.withCancel (inline)
+         0     0%   100%       20ms  2.20%  fmt.(*pp).doPrint
+         0     0%   100%       20ms  2.20%  fmt.(*pp).printArg
+         0     0%   100%       10ms  1.10%  fmt.Fprintln
+         0     0%   100%       20ms  2.20%  fmt.Sprint
+         0     0%   100%      170ms 18.68%  internal/poll.(*FD).Read
+         0     0%   100%       90ms  9.89%  internal/poll.(*FD).Read.func2
+         0     0%   100%       90ms  9.89%  internal/poll.(*FD).SetReadDeadline (inline)
+         0     0%   100%      170ms 18.68%  internal/poll.(*FD).Write.func2
+         0     0%   100%       60ms  6.59%  internal/poll.cancelIO
+         0     0%   100%      340ms 37.36%  internal/poll.execIO
+         0     0%   100%       10ms  1.10%  internal/runtime/maps.(*Map).getWithoutKeySmallFastStr
+         0     0%   100%       10ms  1.10%  internal/runtime/maps.(*Map).putSlotSmall
+         0     0%   100%       10ms  1.10%  internal/syscall/windows.WSAGetOverlappedResult
+         0     0%   100%       50ms  5.49%  main.main.handler.func2
+         0     0%   100%      170ms 18.68%  net.(*conn).Read
+         0     0%   100%       90ms  9.89%  net.(*conn).SetReadDeadline
+         0     0%   100%      180ms 19.78%  net.(*conn).Write
+         0     0%   100%      170ms 18.68%  net.(*netFD).Read
+         0     0%   100%       90ms  9.89%  net.(*netFD).SetReadDeadline (inline)
+         0     0%   100%      180ms 19.78%  net.(*netFD).Write
+         0     0%   100%       50ms  5.49%  net/http.(*ServeMux).ServeHTTP
+         0     0%   100%       60ms  6.59%  net/http.(*chunkWriter).Write
+         0     0%   100%       60ms  6.59%  net/http.(*chunkWriter).writeHeader
+         0     0%   100%      100ms 10.99%  net/http.(*conn).readRequest
+         0     0%   100%      560ms 61.54%  net/http.(*conn).serve
+         0     0%   100%       60ms  6.59%  net/http.(*connReader).Read
+         0     0%   100%       50ms  5.49%  net/http.(*connReader).abortPendingRead
+         0     0%   100%      120ms 13.19%  net/http.(*connReader).backgroundRead
+         0     0%   100%       20ms  2.20%  net/http.(*connReader).startBackgroundRead
+         0     0%   100%       10ms  1.10%  net/http.(*response).Write
+         0     0%   100%      290ms 31.87%  net/http.(*response).finishRequest
+         0     0%   100%       10ms  1.10%  net/http.(*response).write
+         0     0%   100%       50ms  5.49%  net/http.HandlerFunc.ServeHTTP
+         0     0%   100%       10ms  1.10%  net/http.Header.Set
+         0     0%   100%       20ms  2.20%  net/http.Header.WriteSubset (inline)
+         0     0%   100%       10ms  1.10%  net/http.Header.get (inline)
+         0     0%   100%       20ms  2.20%  net/http.Header.sortedKeyValues
+         0     0%   100%       20ms  2.20%  net/http.Header.writeSubset
+         0     0%   100%      180ms 19.78%  net/http.checkConnErrorWriter.Write
+         0     0%   100%       50ms  5.49%  net/http.serverHandler.ServeHTTP
+         0     0%   100%       10ms  1.10%  net/http.writeStatusLine
+         0     0%   100%       10ms  1.10%  net/textproto.(*Reader).ReadMIMEHeader (inline)
+         0     0%   100%       10ms  1.10%  net/textproto.MIMEHeader.Set (inline)
+         0     0%   100%       10ms  1.10%  net/textproto.readMIMEHeader
+         0     0%   100%       10ms  1.10%  net/url.(*URL).Query
+         0     0%   100%       10ms  1.10%  net/url.(*URL).setPath
+         0     0%   100%       10ms  1.10%  net/url.ParseQuery (inline)
+         0     0%   100%       20ms  2.20%  net/url.ParseRequestURI
+         0     0%   100%       20ms  2.20%  net/url.parse
+         0     0%   100%       10ms  1.10%  net/url.parseQuery
+         0     0%   100%       10ms  1.10%  net/url.urlParamsWithinMax
+         0     0%   100%       10ms  1.10%  runtime.(*mcache).nextFree
+         0     0%   100%       10ms  1.10%  runtime.(*mcache).refill
+         0     0%   100%       40ms  4.40%  runtime.(*timer).maybeAdd
+         0     0%   100%       40ms  4.40%  runtime.(*timer).modify
+         0     0%   100%       10ms  1.10%  runtime.entersyscall
+         0     0%   100%       10ms  1.10%  runtime.entersyscall_sysmon
+         0     0%   100%       70ms  7.69%  runtime.findRunnable
+         0     0%   100%       10ms  1.10%  runtime.goready (inline)
+         0     0%   100%       10ms  1.10%  runtime.ifaceeq
+         0     0%   100%       10ms  1.10%  runtime.mallocgc
+         0     0%   100%       10ms  1.10%  runtime.mallocgcSmallScanNoHeader
+         0     0%   100%       10ms  1.10%  runtime.mapaccess1_faststr
+         0     0%   100%       10ms  1.10%  runtime.mapassign
+         0     0%   100%      100ms 10.99%  runtime.mcall
+         0     0%   100%       60ms  6.59%  runtime.netpoll
+         0     0%   100%       50ms  5.49%  runtime.netpollQueueTimer
+         0     0%   100%       50ms  5.49%  runtime.netpollgoready.goready.func1
+         0     0%   100%       10ms  1.10%  runtime.newobject
+         0     0%   100%       20ms  2.20%  runtime.newproc
+         0     0%   100%       70ms  7.69%  runtime.newproc.func1
+         0     0%   100%       20ms  2.20%  runtime.newproc1
+         0     0%   100%      170ms 18.68%  runtime.notewakeup
+         0     0%   100%       10ms  1.10%  runtime.osyield (inline)
+         0     0%   100%      100ms 10.99%  runtime.park_m
+         0     0%   100%       70ms  7.69%  runtime.ready
+         0     0%   100%       10ms  1.10%  runtime.readyWithTime
+         0     0%   100%       20ms  2.20%  runtime.readyWithTime.goready.func1
+         0     0%   100%       10ms  1.10%  runtime.resetspinning
+         0     0%   100%       10ms  1.10%  runtime.runqgrab
+         0     0%   100%       10ms  1.10%  runtime.runqgrab.osyield.func1
+         0     0%   100%       10ms  1.10%  runtime.runqsteal
+         0     0%   100%      170ms 18.68%  runtime.semawakeup
+         0     0%   100%      160ms 17.58%  runtime.startm
+         0     0%   100%       10ms  1.10%  runtime.stealWork
+         0     0%   100%      330ms 36.26%  runtime.syscall_syscalln
+         0     0%   100%      150ms 16.48%  runtime.systemstack
+         0     0%   100%       40ms  4.40%  runtime.wakeNetPoller
+         0     0%   100%      160ms 17.58%  runtime.wakep
+         0     0%   100%       10ms  1.10%  runtime/pprof.profileWriter
+         0     0%   100%       10ms  1.10%  runtime/pprof.readProfile
+         0     0%   100%       20ms  2.20%  slices.SortFunc[go.shape.[]net/http.keyValues,go.shape.struct { net/http.key string; net/http.values []string }] (inline)
+         0     0%   100%       20ms  2.20%  slices.pdqsortCmpFunc[go.shape.struct { net/http.key string; net/http.values []string }]
+         0     0%   100%       10ms  1.10%  sync.(*Cond).Broadcast
+         0     0%   100%       10ms  1.10%  sync.(*Cond).Wait
+         0     0%   100%       10ms  1.10%  sync.runtime_notifyListNotifyAll
+         0     0%   100%       10ms  1.10%  sync.runtime_notifyListWait
+         0     0%   100%       10ms  1.10%  sync/atomic.(*Value).Store
+         0     0%   100%       60ms  6.59%  syscall.CancelIoEx
+         0     0%   100%       60ms  6.59%  syscall.Syscall
+         0     0%   100%       10ms  1.10%  syscall.Syscall6
+         0     0%   100%      260ms 28.57%  syscall.Syscall9
+         0     0%   100%       90ms  9.89%  syscall.WSARecv
+         0     0%   100%      170ms 18.68%  syscall.WSASend
+         0     0%   100%       10ms  1.10%  time.Until
+$ go tool pprof -top -sample_index=alloc_space <workspace>\.lab-tools\verify-rest\heap.prof
+File: pz13-pprof.exe
+Build ID: <workspace>\.lab-tools\verify-rest\pz13-pprof.exe2026-12-10 20:45:36.9008602 +0300 MSK
+Type: alloc_space
+Time: 2026-12-10 20:45:45 MSK
+Showing nodes accounting for 35668.69kB, 100% of 35668.69kB total
+      flat  flat%   sum%        cum   cum%
+ 7682.06kB 21.54% 21.54%  7682.06kB 21.54%  net/textproto.readMIMEHeader
+ 5121.39kB 14.36% 35.90%  5121.39kB 14.36%  net/textproto.MIMEHeader.Set (inline)
+ 5121.08kB 14.36% 50.25% 18948.65kB 53.12%  net/http.(*conn).readRequest
+ 4609.41kB 12.92% 63.18% 12803.49kB 35.90%  net/http.readRequest
+ 4608.94kB 12.92% 76.10%  4608.94kB 12.92%  net/http.Header.Clone (inline)
+ 2368.55kB  6.64% 82.74%  2368.55kB  6.64%  runtime/pprof.StartCPUProfile
+ 1032.02kB  2.89% 85.63%  1032.02kB  2.89%  runtime/pprof.(*profMap).lookup
+ 1024.08kB  2.87% 88.50%  1024.08kB  2.87%  context.withCancel (inline)
+ 1024.08kB  2.87% 91.37%  1024.08kB  2.87%  net.(*conn).Read
+  516.01kB  1.45% 92.82%   516.01kB  1.45%  hash/crc32.slicingMakeTable
+     513kB  1.44% 94.26%      513kB  1.44%  runtime.allocm
+  512.02kB  1.44% 95.69%   512.02kB  1.44%  net/textproto.(*Reader).ReadLine (inline)
+  512.02kB  1.44% 97.13%   512.02kB  1.44%  net/url.ParseQuery (inline)
+  512.02kB  1.44% 98.56%   512.02kB  1.44%  syscall.UTF16FromString
+  512.01kB  1.44%   100%   512.01kB  1.44%  syscall.UTF16ToString
+         0     0%   100%   516.01kB  1.45%  compress/gzip.(*Writer).Write
+         0     0%   100%  1024.08kB  2.87%  context.WithCancel
+         0     0%   100%  4608.94kB 12.92%  fmt.Fprintln
+         0     0%   100%   516.01kB  1.45%  hash/crc32.Update (inline)
+         0     0%   100%   516.01kB  1.45%  hash/crc32.archInitIEEE (inline)
+         0     0%   100%   516.01kB  1.45%  hash/crc32.init.OnceFunc.func4
+         0     0%   100%   516.01kB  1.45%  hash/crc32.init.OnceFunc.func4.1
+         0     0%   100%   516.01kB  1.45%  hash/crc32.init.func2
+         0     0%   100%   516.01kB  1.45%  hash/crc32.update
+         0     0%   100%   512.02kB  1.44%  internal/syscall/windows/registry.Key.GetMUIStringValue
+         0     0%   100%   512.01kB  1.44%  internal/syscall/windows/registry.Key.ReadSubKeyNames
+         0     0%   100%  1024.04kB  2.87%  log.(*Logger).output
+         0     0%   100%  1024.04kB  2.87%  log.Printf (inline)
+         0     0%   100%  1024.04kB  2.87%  log.formatHeader
+         0     0%   100%  1024.04kB  2.87%  main.main
+         0     0%   100% 10242.35kB 28.72%  main.main.handler.func2
+         0     0%   100% 12610.90kB 35.36%  net/http.(*ServeMux).ServeHTTP
+         0     0%   100% 31559.55kB 88.48%  net/http.(*conn).serve
+         0     0%   100%  1024.08kB  2.87%  net/http.(*connReader).backgroundRead
+         0     0%   100%  4608.94kB 12.92%  net/http.(*response).Write
+         0     0%   100%  4608.94kB 12.92%  net/http.(*response).WriteHeader
+         0     0%   100%  4608.94kB 12.92%  net/http.(*response).write
+         0     0%   100% 12610.90kB 35.36%  net/http.HandlerFunc.ServeHTTP
+         0     0%   100%  5121.39kB 14.36%  net/http.Header.Set
+         0     0%   100% 12610.90kB 35.36%  net/http.serverHandler.ServeHTTP
+         0     0%   100%  2368.55kB  6.64%  net/http/pprof.Profile
+         0     0%   100%  7682.06kB 21.54%  net/textproto.(*Reader).ReadMIMEHeader (inline)
+         0     0%   100%   512.02kB  1.44%  net/url.(*URL).Query
+         0     0%   100%  1024.04kB  2.87%  runtime.main
+         0     0%   100%      513kB  1.44%  runtime.mstart
+         0     0%   100%      513kB  1.44%  runtime.mstart0
+         0     0%   100%      513kB  1.44%  runtime.mstart1
+         0     0%   100%      513kB  1.44%  runtime.newm
+         0     0%   100%      513kB  1.44%  runtime.resetspinning
+         0     0%   100%      513kB  1.44%  runtime.schedule
+         0     0%   100%      513kB  1.44%  runtime.startm
+         0     0%   100%      513kB  1.44%  runtime.wakep
+         0     0%   100%  1032.02kB  2.89%  runtime/pprof.(*profileBuilder).addCPUData
+         0     0%   100%   516.01kB  1.45%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   516.01kB  1.45%  runtime/pprof.(*profileBuilder).flush
+         0     0%   100%   516.01kB  1.45%  runtime/pprof.(*profileBuilder).pbSample
+         0     0%   100%  1548.03kB  4.34%  runtime/pprof.profileWriter
+         0     0%   100%  1540.04kB  4.32%  sync.(*Once).Do (partial-inline)
+         0     0%   100%  1540.04kB  4.32%  sync.(*Once).doSlow
+         0     0%   100%   512.02kB  1.44%  syscall.UTF16PtrFromString (inline)
+         0     0%   100%  1024.04kB  2.87%  time.(*Location).get
+         0     0%   100%  1024.04kB  2.87%  time.Time.Date
+         0     0%   100%  1024.04kB  2.87%  time.Time.absSec
+         0     0%   100%  1024.04kB  2.87%  time.abbrev
+         0     0%   100%  1024.04kB  2.87%  time.initLocal
+         0     0%   100%  1024.04kB  2.87%  time.initLocalFromTZI
+         0     0%   100%   512.02kB  1.44%  time.matchZoneKey
+         0     0%   100%  1024.04kB  2.87%  time.toEnglishName
+$ go tool pprof -top -sample_index=inuse_space <workspace>\.lab-tools\verify-rest\heap.prof
+File: pz13-pprof.exe
+Build ID: <workspace>\.lab-tools\verify-rest\pz13-pprof.exe2026-12-10 20:45:36.9008602 +0300 MSK
+Type: inuse_space
+Time: 2026-12-10 20:45:45 MSK
+Showing nodes accounting for 2213.28kB, 100% of 2213.28kB total
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 53.51% 53.51%  1184.27kB 53.51%  runtime/pprof.StartCPUProfile
+  516.01kB 23.31% 76.82%   516.01kB 23.31%  hash/crc32.slicingMakeTable
+     513kB 23.18%   100%      513kB 23.18%  runtime.allocm
+         0     0%   100%   516.01kB 23.31%  compress/gzip.(*Writer).Write
+         0     0%   100%   516.01kB 23.31%  hash/crc32.Update (inline)
+         0     0%   100%   516.01kB 23.31%  hash/crc32.archInitIEEE (inline)
+         0     0%   100%   516.01kB 23.31%  hash/crc32.init.OnceFunc.func4
+         0     0%   100%   516.01kB 23.31%  hash/crc32.init.OnceFunc.func4.1
+         0     0%   100%   516.01kB 23.31%  hash/crc32.init.func2
+         0     0%   100%   516.01kB 23.31%  hash/crc32.update
+         0     0%   100%  1184.27kB 53.51%  net/http.(*ServeMux).ServeHTTP
+         0     0%   100%  1184.27kB 53.51%  net/http.(*conn).serve
+         0     0%   100%  1184.27kB 53.51%  net/http.HandlerFunc.ServeHTTP
+         0     0%   100%  1184.27kB 53.51%  net/http.serverHandler.ServeHTTP
+         0     0%   100%  1184.27kB 53.51%  net/http/pprof.Profile
+         0     0%   100%      513kB 23.18%  runtime.mstart
+         0     0%   100%      513kB 23.18%  runtime.mstart0
+         0     0%   100%      513kB 23.18%  runtime.mstart1
+         0     0%   100%      513kB 23.18%  runtime.newm
+         0     0%   100%      513kB 23.18%  runtime.resetspinning
+         0     0%   100%      513kB 23.18%  runtime.schedule
+         0     0%   100%      513kB 23.18%  runtime.startm
+         0     0%   100%      513kB 23.18%  runtime.wakep
+         0     0%   100%   516.01kB 23.31%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   516.01kB 23.31%  runtime/pprof.(*profileBuilder).flush
+         0     0%   100%   516.01kB 23.31%  runtime/pprof.(*profileBuilder).pbSample
+         0     0%   100%   516.01kB 23.31%  runtime/pprof.profileWriter
+         0     0%   100%   516.01kB 23.31%  sync.(*Once).Do
+         0     0%   100%   516.01kB 23.31%  sync.(*Once).doSlow
+$ go test ./internal/work -run ^$ -bench . -benchmem -count=1
+goos: windows
+goarch: amd64
+pkg: example.com/mirea/pz13-pprof/internal/work
+cpu: AMD Ryzen 7 5800X 8-Core Processor
+BenchmarkRecursive-4   	     357	   3354650 ns/op	       0 B/op	       0 allocs/op
+BenchmarkIterative-4   	144261337	         9.027 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	example.com/mirea/pz13-pprof/internal/work	3.756s
+PASS: CPU before/after, heap, call graph and benchmark.
+PASS: pz13-pprof
+2026/12/10 20:45:37 profiling server on 127.0.0.1:18093
+2026/12/10 20:45:37 recursive Fib(38): 173.9262ms
+2026/12/10 20:45:37 iterative Fib(38): 0s

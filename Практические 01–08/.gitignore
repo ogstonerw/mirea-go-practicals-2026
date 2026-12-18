@@ -1,0 +1,5 @@
+.env
+*.exe
+!pz01-helloapi/helloapi.exe
+*.out
+.build/

@@ -1,0 +1,56 @@
+pz06-gorm — verification
+go version go1.25.6 windows/amd64
+git version 2.45.1.windows.1
+?   	example.com/pz6-gorm/cmd/server	[no test files]
+?   	example.com/pz6-gorm/internal/db	[no test files]
+?   	example.com/pz6-gorm/internal/http	[no test files]
+?   	example.com/pz6-gorm/internal/models	[no test files]
+PASS: go test, go vet, go build
+>>> POST /users -> 201
+Request body: {"email":"lab-0af095c8fc83457fa4186f93d9751dc2@example.test","name":"Lab author"}
+Content-Type: application/json; charset=utf-8
+{"ID":1,"Name":"Lab author","Email":"lab-0af095c8fc83457fa4186f93d9751dc2@example.test","Notes":null,"CreatedAt":"2026-11-24T13:17:58.2985596+03:00","UpdatedAt":"2026-11-24T13:17:58.2985596+03:00"}
+>>> POST /users -> 409
+Request body: {"email":"lab-0af095c8fc83457fa4186f93d9751dc2@example.test","name":"Duplicate"}
+Content-Type: application/json; charset=utf-8
+{"error":"email already exists"}
+>>> POST /notes -> 201
+Request body: {"userId":1,"title":"GORM notes","tags":["go","postgres","go"],"content":"Associations"}
+Content-Type: application/json; charset=utf-8
+{"ID":1,"Title":"GORM notes","Content":"Associations","UserID":1,"User":{"ID":1,"Name":"Lab author","Email":"lab-0af095c8fc83457fa4186f93d9751dc2@example.test","Notes":null,"CreatedAt":"2026-11-24T13:17:58.298559+03:00","UpdatedAt":"2026-11-24T13:17:58.298559+03:00"},"Tags":[{"ID":1,"Name":"go","Notes":null,"CreatedAt":"2026-11-24T13:17:58.365223+03:00","UpdatedAt":"2026-11-24T13:17:58.365223+03:00"},{"ID":2,"Name":"postgres","Notes":null,"CreatedAt":"2026-11-24T13:17:58.367814+03:00","UpdatedAt":"2026-11-24T13:17:58.367814+03:00"}],"CreatedAt":"2026-11-24T13:17:58.368851+03:00","UpdatedAt":"2026-11-24T13:17:58.368851+03:00"}
+>>> GET /notes/1 -> 200
+Content-Type: application/json; charset=utf-8
+{"ID":1,"Title":"GORM notes","Content":"Associations","UserID":1,"User":{"ID":1,"Name":"Lab author","Email":"lab-0af095c8fc83457fa4186f93d9751dc2@example.test","Notes":null,"CreatedAt":"2026-11-24T13:17:58.298559+03:00","UpdatedAt":"2026-11-24T13:17:58.298559+03:00"},"Tags":[{"ID":1,"Name":"go","Notes":null,"CreatedAt":"2026-11-24T13:17:58.365223+03:00","UpdatedAt":"2026-11-24T13:17:58.365223+03:00"},{"ID":2,"Name":"postgres","Notes":null,"CreatedAt":"2026-11-24T13:17:58.367814+03:00","UpdatedAt":"2026-11-24T13:17:58.367814+03:00"}],"CreatedAt":"2026-11-24T13:17:58.368851+03:00","UpdatedAt":"2026-11-24T13:17:58.368851+03:00"}
+PASS: note loads the author and both GORM tags
+                                       Table "public.notes"
+   Column   |           Type           | Collation | Nullable |              Default
+------------+--------------------------+-----------+----------+-----------------------------------
+ id         | bigint                   |           | not null | nextval('notes_id_seq'::regclass)
+ title      | character varying(200)   |           | not null |
+ content    | text                     |           |          |
+ user_id    | bigint                   |           | not null |
+ created_at | timestamp with time zone |           |          |
+ updated_at | timestamp with time zone |           |          |
+Indexes:
+    "notes_pkey" PRIMARY KEY, btree (id)
+Foreign-key constraints:
+    "fk_users_notes" FOREIGN KEY (user_id) REFERENCES users(id)
+Referenced by:
+    TABLE "note_tags" CONSTRAINT "fk_note_tags_note" FOREIGN KEY (note_id) REFERENCES notes(id)
+
+             Table "public.note_tags"
+ Column  |  Type  | Collation | Nullable | Default
+---------+--------+-----------+----------+---------
+ tag_id  | bigint |           | not null |
+ note_id | bigint |           | not null |
+Indexes:
+    "note_tags_pkey" PRIMARY KEY, btree (tag_id, note_id)
+Foreign-key constraints:
+    "fk_note_tags_note" FOREIGN KEY (note_id) REFERENCES notes(id)
+    "fk_note_tags_tag" FOREIGN KEY (tag_id) REFERENCES tags(id)
+
+PASS: live HTTP checks
+
+2026/11/24 13:17:58 internal/http/handlers.go:40 duplicated key not allowed
+[5.446ms] [rows:0] INSERT INTO "users" ("name","email","created_at","updated_at") VALUES ('Duplicate','lab-0af095c8fc83457fa4186f93d9751dc2@example.test','2026-11-24 13:17:58.346','2026-11-24 13:17:58.346') RETURNING "id"
+2026/11/24 13:17:58 listening on 127.0.0.1:18086

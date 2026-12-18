@@ -1,0 +1,164 @@
+basePath: /api/v1
+definitions:
+  core.Note:
+    properties:
+      content:
+        example: Study REST and CRUD
+        type: string
+      created_at:
+        type: string
+      id:
+        example: 1
+        type: integer
+      title:
+        example: Go notes
+        type: string
+      updated_at:
+        type: string
+    type: object
+  core.NoteCreate:
+    properties:
+      content:
+        example: Study REST and CRUD
+        type: string
+      title:
+        example: Go notes
+        maxLength: 200
+        minLength: 1
+        type: string
+    type: object
+  core.NoteUpdate:
+    properties:
+      content:
+        example: Study REST and CRUD
+        type: string
+      title:
+        example: Go notes
+        maxLength: 200
+        minLength: 1
+        type: string
+    type: object
+  httpapi.ErrorBody:
+    properties:
+      error:
+        example: note not found
+        type: string
+    type: object
+info:
+  contact: {}
+  description: CRUD for a collection of notes.
+  title: Notes API
+  version: "1.0"
+paths:
+  /notes:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/core.Note'
+            type: array
+      summary: List notes
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: New note
+        in: body
+        name: note
+        required: true
+        schema:
+          $ref: '#/definitions/core.NoteCreate'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/core.Note'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpapi.ErrorBody'
+      summary: Create a note
+  /notes/{id}:
+    delete:
+      parameters:
+      - description: Note ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpapi.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpapi.ErrorBody'
+      summary: Delete a note
+    get:
+      parameters:
+      - description: Note ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/core.Note'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpapi.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpapi.ErrorBody'
+      summary: Read a note
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Note ID
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      - description: Replacement note
+        in: body
+        name: note
+        required: true
+        schema:
+          $ref: '#/definitions/core.NoteUpdate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/core.Note'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpapi.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpapi.ErrorBody'
+      summary: Replace a note
+swagger: "2.0"

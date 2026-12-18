@@ -1,0 +1,31 @@
+pz12-swagger — verification
+go version go1.25.6 windows/amd64
+$ go vet ./...
+$ go test ./...
+?   	example.com/mirea/pz12-swagger	[no test files]
+?   	example.com/mirea/pz12-swagger/cmd/api	[no test files]
+?   	example.com/mirea/pz12-swagger/docs	[no test files]
+$ go build -o <workspace>\.lab-tools\verify-rest\pz12-swagger.exe ./cmd/api
+GET /docs -> 302
+GET /docs/index.html -> 200
+GET /docs/swagger-ui-bundle.js -> 200
+GET /docs/doc.json -> 200
+Contract: {"/notes":["get","post"],"/notes/{id}":["get","put","delete"]}
+Schemas: core.Note, core.NoteCreate, core.NoteUpdate, httpapi.ErrorBody
+PASS: Swagger UI, assets and generated contract.
+POST /api/v1/notes -> 201
+{"id":1,"title":"Go notes","content":"REST","created_at":"2026-12-10T17:46:23.3938771Z","updated_at":"2026-12-10T17:46:23.3938771Z"}
+GET /api/v1/notes -> 200
+[{"id":1,"title":"Go notes","content":"REST","created_at":"2026-12-10T17:46:23.3938771Z","updated_at":"2026-12-10T17:46:23.3938771Z"}]
+GET /api/v1/notes/1 -> 200
+{"id":1,"title":"Go notes","content":"REST","created_at":"2026-12-10T17:46:23.3938771Z","updated_at":"2026-12-10T17:46:23.3938771Z"}
+PUT /api/v1/notes/1 -> 200
+{"id":1,"title":"Updated","content":"REST","created_at":"2026-12-10T17:46:23.3938771Z","updated_at":"2026-12-10T17:46:23.3985721Z"}
+POST /api/v1/notes -> 400
+{"error":"title must contain 1–200 characters"}
+DELETE /api/v1/notes/1 -> 204
+GET /api/v1/notes/1 -> 404
+{"error":"note not found"}
+PASS: five CRUD operations and negative responses.
+PASS: pz12-swagger
+2026/12/10 20:46:23 Swagger UI on http://127.0.0.1:18092/docs

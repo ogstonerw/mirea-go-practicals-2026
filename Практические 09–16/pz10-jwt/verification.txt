@@ -1,0 +1,32 @@
+pz10-jwt — verification
+go version go1.25.6 windows/amd64
+$ go vet ./...
+$ go test ./...
+?   	example.com/mirea/pz10-jwt/cmd/server	[no test files]
+?   	example.com/mirea/pz10-jwt/internal/auth	[no test files]
+$ go build -o <workspace>\.lab-tools\verify-rest\pz10-jwt.exe ./cmd/server
+POST /api/v1/login -> 200
+Access JWT and refresh JWT present; token values omitted.
+POST /api/v1/login -> 200
+Access JWT and refresh JWT present; token values omitted.
+GET /api/v1/me -> 200
+{"id":"1","email":"admin@example.test","role":"admin"}
+GET /api/v1/admin/stats -> 200
+{"users":2}
+GET /api/v1/admin/stats -> 403
+{"error":"forbidden"}
+GET /api/v1/users/2 -> 200
+{"id":"2","email":"user@example.test","role":"user"}
+GET /api/v1/users/1 -> 403
+{"error":"forbidden"}
+GET /api/v1/me -> 401
+{"error":"invalid_access_token"}
+POST /api/v1/refresh -> 200
+Access JWT and refresh JWT present; token values omitted.
+GET /api/v1/me -> 200
+{"id":"2","email":"user@example.test","role":"user"}
+POST /api/v1/refresh -> 401
+{"error":"invalid_refresh_token"}
+PASS: role, ownership, token type and refresh rotation.
+PASS: pz10-jwt
+2026/12/10 20:45:23 JWT API on 127.0.0.1:18090

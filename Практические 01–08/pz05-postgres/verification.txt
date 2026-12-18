@@ -1,0 +1,58 @@
+pz05-postgres — verification
+go version go1.25.6 windows/amd64
+git version 2.45.1.windows.1
+?   	example.com/pz5-postgres	[no test files]
+PASS: go test, go vet, go build
+                                                       version
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+                                    Table "public.tasks"
+   Column   |           Type           | Collation | Nullable |           Default
+------------+--------------------------+-----------+----------+------------------------------
+ id         | bigint                   |           | not null | generated always as identity
+ title      | text                     |           | not null |
+ done       | boolean                  |           | not null | false
+ created_at | timestamp with time zone |           | not null | now()
+Indexes:
+    "tasks_pkey" PRIMARY KEY, btree (id)
+Check constraints:
+    "tasks_title_check" CHECK (btrim(title) <> ''::text)
+
+2026/11/24 13:20:46 Connected to PostgreSQL
+2026/11/24 13:20:47 Inserted task id=6 (Сделать ПЗ №5)
+2026/11/24 13:20:47 Inserted task id=7 (Купить кофе)
+2026/11/24 13:20:47 Inserted task id=8 (Проверить отчёты)
+=== Tasks ===
+#1 | Сделать ПЗ №5            | done=false | 2026-11-24T10:17:45Z
+#2 | Купить кофе              | done=false | 2026-11-24T10:17:45Z
+#3 | Проверить отчёты         | done=false | 2026-11-24T10:17:45Z
+#4 | Прочитать про транзакции | done=false | 2026-11-24T10:17:45Z
+#5 | Проверить пул            | done=false | 2026-11-24T10:17:45Z
+#6 | Сделать ПЗ №5            | done=false | 2026-11-24T10:20:46Z
+#7 | Купить кофе              | done=false | 2026-11-24T10:20:47Z
+#8 | Проверить отчёты         | done=false | 2026-11-24T10:20:47Z
+#9 | Прочитать про транзакции | done=false | 2026-11-24T10:20:47Z
+#10 | Проверить пул            | done=false | 2026-11-24T10:20:47Z
+FindByID: #6 Сделать ПЗ №5
+Incomplete tasks: 10
+Pool: max=10 open=1 idle=1 waits=0 wait_time=0s
+2026/11/24 13:20:47 Connected to PostgreSQL
+Pool max=2: 24 queries, wall=264ms, idle=2, waits=22, total_wait=2.918s
+Pool max=10: 24 queries, wall=73ms, idle=5, waits=14, total_wait=481ms
+ id |          title           | done |          created_at
+----+--------------------------+------+-------------------------------
+  1 | Сделать ПЗ №5            | f    | 2026-11-24 10:17:45.221031+00
+  2 | Купить кофе              | f    | 2026-11-24 10:17:45.224251+00
+  3 | Проверить отчёты         | f    | 2026-11-24 10:17:45.226231+00
+  4 | Прочитать про транзакции | f    | 2026-11-24 10:17:45.227452+00
+  5 | Проверить пул            | f    | 2026-11-24 10:17:45.227452+00
+  6 | Сделать ПЗ №5            | f    | 2026-11-24 10:20:46.940203+00
+  7 | Купить кофе              | f    | 2026-11-24 10:20:47.052246+00
+  8 | Проверить отчёты         | f    | 2026-11-24 10:20:47.109098+00
+  9 | Прочитать про транзакции | f    | 2026-11-24 10:20:47.112888+00
+ 10 | Проверить пул            | f    | 2026-11-24 10:20:47.112888+00
+(10 rows)
+
+PASS: parameterized insert, select, filter, read by ID and transaction

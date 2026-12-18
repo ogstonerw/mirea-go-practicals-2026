@@ -1,0 +1,14 @@
+services:
+  pg:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: labtest
+      POSTGRES_PASSWORD: local_test_only
+      POSTGRES_DB: notes_test
+    ports:
+      - "127.0.0.1:54321:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U labtest -d notes_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 20

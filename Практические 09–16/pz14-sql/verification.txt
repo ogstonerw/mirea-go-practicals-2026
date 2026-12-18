@@ -1,0 +1,65 @@
+pz14-sql — verification
+go version go1.25.6 windows/amd64
+$ go vet ./...
+$ go test ./...
+?   	example.com/mirea/pz14-sql/cmd/bench	[no test files]
+?   	example.com/mirea/pz14-sql/internal/experiment	[no test files]
+$ go run ./cmd/bench
+BASELINE
+Large OFFSET
+Limit  (cost=8466.48..8466.53 rows=20 width=16) (actual time=22.212..22.215 rows=20 loops=1)
+  Buffers: shared hit=1531, temp read=240 written=241
+  ->  Sort  (cost=8353.98..8541.48 rows=75000 width=16) (actual time=19.033..21.108 rows=45020 loops=1)
+        Sort Key: created_at DESC, id DESC
+        Sort Method: external merge  Disk: 1920kB
+        Buffers: shared hit=1531, temp read=240 written=241
+        ->  Seq Scan on pz14_notes  (cost=0.00..2281.00 rows=75000 width=16) (actual time=0.006..7.011 rows=75001 loops=1)
+              Buffers: shared hit=1531
+Planning:
+  Buffers: shared hit=43
+Planning Time: 0.125 ms
+Execution Time: 22.668 ms
+Title full-text search
+Gather  (cost=1000.00..14149.38 rows=375 width=22) (actual time=1.341..40.648 rows=75 loops=1)
+  Workers Planned: 1
+  Workers Launched: 1
+  Buffers: shared hit=1663
+  ->  Parallel Seq Scan on pz14_notes  (cost=0.00..13111.88 rows=221 width=22) (actual time=0.716..36.741 rows=38 loops=2)
+        Filter: (to_tsvector('simple'::regconfig, title) @@ '''redis'''::tsquery)
+        Rows Removed by Filter: 37463
+        Buffers: shared hit=1663
+Planning:
+  Buffers: shared hit=4 read=15
+Planning Time: 0.685 ms
+Execution Time: 40.664 ms
+pool=4 route=/notes requests=240 rps=154.1 p95=145.6ms p99=175.779ms errors=0 wait_count=228
+pool=4 route=/notes/batch requests=240 rps=180.5 p95=81.097ms p99=95.589ms errors=0 wait_count=3571
+PASS: optimized queries return the same IDs
+OPTIMIZED
+Keyset
+Limit  (cost=0.42..3.10 rows=20 width=16) (actual time=0.011..0.015 rows=20 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using pz14_notes_cursor_idx on pz14_notes  (cost=0.42..4017.47 rows=29935 width=16) (actual time=0.011..0.014 rows=20 loops=1)
+        Index Cond: (ROW(created_at, id) < ROW('2025-01-01 08:20:02+00'::timestamp with time zone, '30002'::bigint))
+        Heap Fetches: 20
+        Buffers: shared hit=5
+Planning Time: 0.033 ms
+Execution Time: 0.023 ms
+Title full-text search
+Bitmap Heap Scan on pz14_notes  (cost=25.37..269.17 rows=68 width=22) (actual time=0.019..0.079 rows=75 loops=1)
+  Recheck Cond: (to_tsvector('simple'::regconfig, title) @@ '''redis'''::tsquery)
+  Heap Blocks: exact=75
+  Buffers: shared hit=77
+  ->  Bitmap Index Scan on pz14_notes_search_idx  (cost=0.00..25.36 rows=68 width=0) (actual time=0.011..0.011 rows=75 loops=1)
+        Index Cond: (to_tsvector('simple'::regconfig, title) @@ '''redis'''::tsquery)
+        Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=14 read=1
+Planning Time: 0.092 ms
+Execution Time: 0.090 ms
+pool=4 route=/notes requests=240 rps=2589.8 p95=8.715ms p99=13.834ms errors=0 wait_count=234
+pool=4 route=/notes/batch requests=240 rps=2325.0 p95=9.184ms p99=14.958ms errors=0 wait_count=226
+pool=12 route=/notes requests=240 rps=4378.2 p95=3.336ms p99=14.664ms errors=0 wait_count=0
+pool=12 route=/notes/batch requests=240 rps=2842.1 p95=3.768ms p99=18.042ms errors=0 wait_count=0
+PASS: execution plans, equivalent results and HTTP load runs.
+PASS: pz14-sql

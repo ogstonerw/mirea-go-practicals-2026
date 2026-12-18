@@ -1,0 +1,58 @@
+pz15-unit — verification
+go version go1.25.6 windows/amd64
+$ go vet ./...
+$ go test -count=1 -v -coverprofile=coverage.out ./...
+=== RUN   TestSum
+=== RUN   TestSum/positive
+=== RUN   TestSum/mixed
+=== RUN   TestSum/zero
+--- PASS: TestSum (0.00s)
+    --- PASS: TestSum/positive (0.00s)
+    --- PASS: TestSum/mixed (0.00s)
+    --- PASS: TestSum/zero (0.00s)
+=== RUN   TestDivide
+=== RUN   TestDivide/truncated_quotient
+=== RUN   TestDivide/zero_divisor
+--- PASS: TestDivide (0.00s)
+    --- PASS: TestDivide/truncated_quotient (0.00s)
+    --- PASS: TestDivide/zero_divisor (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	example.com/mirea/pz15-unit/internal/mathx	0.079s	coverage: 100.0% of statements
+=== RUN   TestFindIDByEmail
+=== RUN   TestFindIDByEmail/normalizes_and_finds
+=== RUN   TestFindIDByEmail/returns_repository_errors
+=== RUN   TestFindIDByEmail/empty_input_does_not_call_repository
+--- PASS: TestFindIDByEmail (0.00s)
+    --- PASS: TestFindIDByEmail/normalizes_and_finds (0.00s)
+    --- PASS: TestFindIDByEmail/returns_repository_errors (0.00s)
+    --- PASS: TestFindIDByEmail/empty_input_does_not_call_repository (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	example.com/mirea/pz15-unit/internal/service	0.076s	coverage: 100.0% of statements
+=== RUN   TestClip
+=== RUN   TestClip/empty
+=== RUN   TestClip/zero
+=== RUN   TestClip/negative
+=== RUN   TestClip/exact
+=== RUN   TestClip/oversize
+=== RUN   TestClip/unicode
+--- PASS: TestClip (0.00s)
+    --- PASS: TestClip/empty (0.00s)
+    --- PASS: TestClip/zero (0.00s)
+    --- PASS: TestClip/negative (0.00s)
+    --- PASS: TestClip/exact (0.00s)
+    --- PASS: TestClip/oversize (0.00s)
+    --- PASS: TestClip/unicode (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	example.com/mirea/pz15-unit/internal/stringsx	0.073s	coverage: 100.0% of statements
+$ go tool cover -func=coverage.out
+example.com/mirea/pz15-unit/internal/mathx/math.go:7:		Sum		100.0%
+example.com/mirea/pz15-unit/internal/mathx/math.go:8:		Divide		100.0%
+example.com/mirea/pz15-unit/internal/service/service.go:18:	FindIDByEmail	100.0%
+example.com/mirea/pz15-unit/internal/stringsx/clip.go:4:	Clip		100.0%
+total:								(statements)	100.0%
+$ go tool cover -html=coverage.out -o coverage.html
+PASS: all unit tests and 100% statement coverage.
+PASS: pz15-unit

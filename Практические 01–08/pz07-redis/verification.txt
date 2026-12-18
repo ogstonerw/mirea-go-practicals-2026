@@ -1,0 +1,26 @@
+pz07-redis — verification
+go version go1.25.6 windows/amd64
+git version 2.45.1.windows.1
+?   	example.com/pz7-redis/cmd/server	[no test files]
+?   	example.com/pz7-redis/internal/cache	[no test files]
+PASS: go test, go vet, go build
+>>> GET /set?key=demo-830eb3ab&value=hello -> 200
+Content-Type: text/plain; charset=utf-8
+OK: demo-830eb3ab=hello (TTL 10s)
+>>> GET /get?key=demo-830eb3ab -> 200
+Content-Type: text/plain; charset=utf-8
+VALUE: demo-830eb3ab=hello
+PASS: cached value
+>>> GET /ttl?key=demo-830eb3ab -> 200
+Content-Type: text/plain; charset=utf-8
+TTL for demo-830eb3ab: 10 seconds
+PASS: positive TTL
+>>> GET /get?key=demo-830eb3ab -> 404
+Content-Type: text/plain; charset=utf-8
+key not found
+>>> GET /ttl?key=demo-830eb3ab -> 200
+Content-Type: text/plain; charset=utf-8
+TTL for demo-830eb3ab: -2 seconds
+PASS: Redis confirmed expired key
+PASS: live HTTP checks
+2026/11/24 13:18:10 Listening on 127.0.0.1:18087
