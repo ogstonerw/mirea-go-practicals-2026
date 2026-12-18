@@ -1,8 +1,9 @@
 # Практическое занятие № 7 — Redis и TTL
 
-ФИО: ____________________ · Группа: ____________________ · Курс: ____
+**ФИО:** Стоянов Никита Сергеевич<br>
+**Группа:** ЭФМО-02-26
 
-[Репозиторий на GitHub](https://github.com/maxdo1511/mirea-go-practicals)
+[Исходный репозиторий](https://github.com/maxdo1511/mirea-go-practicals)
 
 [Вывод проверки в PNG](verification.png)
 
